@@ -1,5 +1,6 @@
 import { DaytonaSandboxAdapter } from "./providers/daytona";
 import { E2bSandboxAdapter } from "./providers/e2b";
+import { FlooSandboxAdapter } from "./providers/floo";
 import { LocalDockerSandboxAdapter } from "./providers/local-docker";
 import { ModalSandboxAdapter } from "./providers/modal";
 import { VercelSandboxAdapter } from "./providers/vercel";
@@ -50,6 +51,10 @@ function createSandboxAdapter<P extends SandboxProviderName>(
     case SandboxProvider.E2B:
       return new E2bSandboxAdapter(
         options as SandboxOptions<"e2b">,
+      ) as unknown as SandboxAdapter<P, SandboxOptions<P>, SandboxRaw<P>>;
+    case SandboxProvider.Floo:
+      return new FlooSandboxAdapter(
+        options as SandboxOptions<"floo">,
       ) as unknown as SandboxAdapter<P, SandboxOptions<P>, SandboxRaw<P>>;
     default:
       throw new UnsupportedProviderError("sandbox", provider);
