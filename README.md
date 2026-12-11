@@ -36,7 +36,7 @@ await sandbox.delete();
 Providers are mix-and-match:
 
 - **Agents** — [`claude-code`](./src/agents/providers/claude-code.ts), [`opencode`](./src/agents/providers/opencode.ts), [`codex`](./src/agents/providers/codex.ts)
-- **Sandboxes** — [`local-docker`](./src/sandboxes/providers/local-docker.ts), [`e2b`](./src/sandboxes/providers/e2b.ts), [`modal`](./src/sandboxes/providers/modal.ts), [`daytona`](./src/sandboxes/providers/daytona.ts), [`vercel`](./src/sandboxes/providers/vercel.ts)
+- **Sandboxes** — [`local-docker`](./src/sandboxes/providers/local-docker.ts), [`e2b`](./src/sandboxes/providers/e2b.ts), [`modal`](./src/sandboxes/providers/modal.ts), [`daytona`](./src/sandboxes/providers/daytona.ts), [`vercel`](./src/sandboxes/providers/vercel.ts), [`floo`](./src/sandboxes/providers/floo.ts)
 
 Swap either one and your app code stays the same.
 
@@ -367,7 +367,7 @@ Studio support; chat-only backends need a responses→chat proxy.
 
 ## Sandboxes
 
-Five sandbox providers are supported. Each gives you an isolated environment with the same interface:
+Six sandbox providers are supported. Each gives you an isolated environment with the same interface:
 
 | Provider       | What it is             | Auth                                                    |
 | -------------- | ---------------------- | ------------------------------------------------------- |
@@ -376,6 +376,7 @@ Five sandbox providers are supported. Each gives you an isolated environment wit
 | `modal`        | Cloud container        | `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET`                 |
 | `daytona`      | Cloud dev environment  | `DAYTONA_API_KEY`                                       |
 | `vercel`       | Ephemeral cloud VM     | `VERCEL_TOKEN` + `VERCEL_TEAM_ID` + `VERCEL_PROJECT_ID` |
+| `floo`         | Cloud micro-VM         | `FLOO_API_KEY`                                          |
 
 Every sandbox supports: `findOrProvision()`, `run()`, `runAsync()`, `gitClone()`, `uploadAndRun()`, `openPort()`, `getPreviewLink()`, `snapshot()`, `stop()`, `delete()`.
 
@@ -407,6 +408,20 @@ const sandbox = new Sandbox("vercel", {
   },
 });
 ```
+
+Floo sandboxes take a container image reference, a Dockerfile, or a snapshot id as `image`, and ports are likewise declared at creation time via `provider.ports` (the agent harness ports are always declared):
+
+```ts
+const sandbox = new Sandbox("floo", {
+  workingDir: "/workspace",
+  image: "node:22-bookworm", // with your agent CLI installed
+  provider: {
+    ports: [3000],
+  },
+});
+```
+
+Set `FLOO_API_KEY` to a Floo API key (for a person's key, also set `FLOO_ORG_ID` to the org to act in).
 
 ## Skills
 

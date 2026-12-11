@@ -181,6 +181,30 @@ export interface E2bProviderOptions {
   allowInternetAccess?: boolean;
 }
 
+export interface FlooProviderOptions {
+  /** Defaults to the `FLOO_API_KEY` (or `FLOO_KEY`) environment variable. */
+  apiKey?: string;
+  /** Org the calls act in; defaults to `FLOO_ORG_ID`. Only needed for a person's key. */
+  orgId?: string;
+  /** Defaults to `FLOO_API_URL`, then `https://api.getfloo.com`. */
+  apiUrl?: string;
+  /** Floo app the sandbox belongs to. Defaults to `"agentbox"`. */
+  appName?: string;
+  /** Sandbox lifetime in milliseconds. Defaults to `autoStopMs`, then one hour. */
+  timeoutMs?: number;
+  /**
+   * Ports to give a public HTTPS tunnel at creation time. Floo cannot
+   * add tunnels to a running sandbox; the agent harness ports are
+   * always declared. At most 8 ports in total.
+   */
+  ports?: number[];
+  /**
+   * A filesystem snapshot id from `sandbox.snapshot()`. When set, it
+   * takes precedence over `options.image`.
+   */
+  snapshotId?: string;
+}
+
 export interface LocalDockerSandboxOptions extends SandboxOptionsBase {
   provider?: LocalDockerProviderOptions;
 }
@@ -201,12 +225,17 @@ export interface E2bSandboxOptions extends SandboxOptionsBase {
   provider?: E2bProviderOptions;
 }
 
+export interface FlooSandboxOptions extends SandboxOptionsBase {
+  provider?: FlooProviderOptions;
+}
+
 export type SandboxOptionsMap = {
   "local-docker": LocalDockerSandboxOptions;
   modal: ModalSandboxOptions;
   daytona: DaytonaSandboxOptions;
   vercel: VercelSandboxOptions;
   e2b: E2bSandboxOptions;
+  floo: FlooSandboxOptions;
 };
 
 export type SandboxOptions<
@@ -219,6 +248,7 @@ export type SandboxRawMap = {
   daytona: import("./providers/daytona").DaytonaRaw;
   vercel: import("./providers/vercel").VercelRaw;
   e2b: import("./providers/e2b").E2bRaw;
+  floo: import("./providers/floo").FlooRaw;
 };
 
 export type SandboxRaw<P extends SandboxProviderName = SandboxProviderName> =
